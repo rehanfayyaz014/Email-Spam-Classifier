@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Email Scanner — Dashboard</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <link rel="shortcut icon" href="{{ url_for('static', filename='robot.png') }}" />
+  </head>
+  <body class="page-checker">
+    <div class="checker-bg" aria-hidden="true">
+      <div class="checker-bg__glow"></div>
+      <div class="checker-bg__grid"></div>
+      <div class="checker-bg__particles"></div>
+    </div>
+
+    <a href="{{ url_for('landing') }}" class="fab-back" title="Back to Home">
+      <i class="fa-solid fa-house" aria-hidden="true"></i>
+      <span class="fab-back__label">Home</span>
+    </a>
+
+    <div class="checker-dashboard">
+      <header class="dash-header">
+        <div class="dash-header__titles">
+          <p class="dash-kicker"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Live console</p>
+          <h1>Email Threat Scanner</h1>
+          <p class="dash-lead">Paste message body below. The model scores spam probability in real time.</p>
+        </div>
+        <div class="dash-header__meta">
+          <span class="dash-pill dash-pill--blue">TF-IDF</span>
+          <span class="dash-pill dash-pill--emerald">Logistic Regression</span>
+        </div>
+      </header>
+
+      <div class="glass-card dash-scan-card">
+        <div class="glass-card__shine" aria-hidden="true"></div>
+        <form id="scan-form" method="POST" action="{{ url_for('checker') }}" novalidate>
+          <div class="dash-form-head">
+            <label class="dash-label" for="email_text">Message payload</label>
+            <span class="dash-hint">Encrypted-style scan · local model</span>
+          </div>
+          <textarea
+            id="email_text"
+            name="email_text"
+            placeholder="Paste email body here for AI analysis…"
+            rows="9"
+            required
+          >{{ email_text | default('', true) }}</textarea>
+
+          <div class="dash-actions">
+            <button type="submit" class="btn-scan" id="btn-scan">
+              <span class="btn-scan__icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span>
+              <span>Run AI Scan</span>
+            </button>
+          </div>
+
+          <div id="scanning-overlay" class="scanning-overlay" hidden>
+            <div class="scanning-overlay__panel">
+              <div class="scanning-pulse" aria-hidden="true"></div>
+              <p class="scanning-title">Scanning…</p>
+              <p class="scanning-sub">Vectorizing text &amp; scoring threat model</p>
+              <div class="scan-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="scan-progress__fill"></div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <section class="dash-output" aria-live="polite">
+        {% if result == 'Spam ❌' %}
+        <div class="dash-result dash-result--spam animate__animated animate__zoomIn">
+          <div class="result-alert result-alert--danger">
+            <span class="result-alert__emoji" aria-hidden="true">⚠️</span>
+            <div class="result-alert__body result-text-fade">
+              <h2 class="result-alert__title">Threat detected</h2>
+              <p class="result-alert__text">This message is classified as <strong>Spam</strong>.</p>
+            </div>
+          </div>
+          {% if spam_probability is not none %}
+          <div class="prob-display result-text-fade">
+            <div
+              class="prob-ring prob-ring--danger"
+              style="--prob: {{ (spam_probability * 100) | round(1) }}"
+              role="img"
+              aria-label="Spam probability {{ (spam_probability * 100) | round(1) }} percent"
+            >
+              <div class="prob-ring__inner">
+                <span class="prob-ring__value">{{ (spam_probability * 100) | round(1) }}%</span>
+                <span class="prob-ring__label">Spam</span>
+              </div>
+            </div>
+            <div class="prob-badge prob-badge--danger">High risk · above {{ (threshold * 100) | round(0) }}% threshold</div>
+          </div>
+          {% endif %}
+        </div>
+        {% elif result == 'Not Spam ✅' %}
+        <div class="dash-result dash-result--ham animate__animated animate__bounceIn">
+          <div class="result-alert result-alert--success">
+            <span class="result-alert__emoji" aria-hidden="true">🛡️</span>
+            <div class="result-alert__body result-text-fade">
+              <h2 class="result-alert__title">Inbox safe</h2>
+              <p class="result-alert__text">Classified as <strong>legitimate</strong> (not spam).</p>
+            </div>
+          </div>
+          {% if spam_probability is not none %}
+          <div class="prob-display result-text-fade">
+            <div
+              class="prob-ring prob-ring--safe"
+              style="--prob: {{ (spam_probability * 100) | round(1) }}"
+              role="img"
+              aria-label="Spam likelihood {{ (spam_probability * 100) | round(1) }} percent"
+            >
+              <div class="prob-ring__inner">
+                <span class="prob-ring__value">{{ (spam_probability * 100) | round(1) }}%</span>
+                <span class="prob-ring__label">Spam score</span>
+              </div>
+            </div>
+            <div class="prob-badge prob-badge--safe">Below {{ (threshold * 100) | round(0) }}% threshold · low risk</div>
+          </div>
+          {% endif %}
+        </div>
+        {% elif result %}
+        <div class="dash-result dash-result--neutral animate__animated animate__slideInUp">
+          <div class="result-alert result-alert--neutral">
+            <i class="fa-solid fa-circle-info result-alert__fa" aria-hidden="true"></i>
+            <div class="result-alert__body">
+              <h2 class="result-alert__title">Notice</h2>
+              <p class="result-alert__text">{{ result }}</p>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="dash-placeholder">
+          <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+          <p>Run a scan to see AI classification, confidence ring, and threat styling here.</p>
+        </div>
+        {% endif %}
+      </section>
+
+      <footer class="dash-footer">Built with Flask · Model: Logistic Regression + TF-IDF</footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='checker.js') }}" defer></script>
+  </body>
+</html>

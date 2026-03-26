@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI-Powered Email Guardian</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <link rel="shortcut icon" href="{{ url_for('static', filename='robot.png') }}" />
+  </head>
+  <body class="page-landing">
+    <div class="landing">
+      <header class="landing-topbar fade-in" style="animation-delay: 0.05s">
+        <span class="landing-brand"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Email Guardian</span>
+      </header>
+
+      <section class="landing-hero">
+        <div class="hero-visual fade-in" style="animation-delay: 0.12s">
+          <div class="hero-icon hero-icon--shield" aria-hidden="true">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div class="hero-icon hero-icon--envelope" aria-hidden="true">
+            <i class="fa-solid fa-envelope"></i>
+          </div>
+          <div class="hero-icon hero-icon--scanner" aria-hidden="true">
+            <span class="scanner-ring"></span>
+            <i class="fa-solid fa-magnifying-glass-chart"></i>
+          </div>
+        </div>
+
+        <h1 class="fade-in" style="animation-delay: 0.2s">AI-Powered Email Guardian</h1>
+        <p class="hero-sub fade-in" style="animation-delay: 0.28s">
+          Catch spam before it reaches you—machine learning analyzes patterns in real time so legitimate mail stays in focus.
+        </p>
+        <a href="{{ url_for('checker') }}" class="btn-cta fade-in" style="animation-delay: 0.36s">
+          Get Started <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+        </a>
+      </section>
+
+      <section class="landing-steps">
+        <h2 class="fade-in" style="animation-delay: 0.44s">How it Works</h2>
+        <div class="steps-grid">
+          <article class="step-card fade-in" style="animation-delay: 0.52s">
+            <div class="step-icon"><i class="fa-solid fa-keyboard" aria-hidden="true"></i></div>
+            <h3>Input</h3>
+            <p>Paste any email body into the checker—no signup required.</p>
+          </article>
+          <article class="step-card fade-in" style="animation-delay: 0.6s">
+            <div class="step-icon"><i class="fa-solid fa-brain" aria-hidden="true"></i></div>
+            <h3>AI Analysis</h3>
+            <p>TF-IDF features and a trained classifier score the text like spam filters do.</p>
+          </article>
+          <article class="step-card fade-in" style="animation-delay: 0.68s">
+            <div class="step-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div>
+            <h3>Result</h3>
+            <p>See spam or not-spam with a clear probability so you can decide with confidence.</p>
+          </article>
+        </div>
+      </section>
+
+      <footer class="landing-footer fade-in" style="animation-delay: 0.76s">
+        Built with Flask · Logistic Regression + TF-IDF
+      </footer>
+    </div>
+  </body>
+</html>
